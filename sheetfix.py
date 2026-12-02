@@ -8,12 +8,12 @@ Writes cleaned.csv, changes.csv (every edit: row, column, before, after, rule), 
 It never edits your file and never deletes a duplicate silently: duplicates move to duplicates.csv.
 Inputs: .csv or .xlsx (first sheet).
 """
-import argparse, contextlib, csv, io, json, os, re, sys, zipfile, zlib
+import argparse, contextlib, csv, io, json, os, re, sys, zipfile, posixpath, zlib
 import xml.etree.ElementTree as ET
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-__version__ = "0.1.5"
+__version__ = "0.1.6"
 AR = str.maketrans("٠١٢٣٤٥٦٧٨٩٫٬", "0123456789.,")
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
       "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships"}
@@ -34,7 +34,9 @@ def clip(v, n=200):
 MAX_FILE_MB = 50        # size of the file on disk
 MAX_PART_MB = 100       # decompressed size of any one part inside an .xlsx
 MAX_ROWS = 200000       # data rows per file
-MAX_CELLS = 5000000     # rows x columns
+MAX_CELLS = 3000000     # rows x columns
+MAX_DATA_MB = 200       # total text in all cells of one file (memory budget)
+WARNINGS = []           # notes about the file just read (shown on screen and in summary.md)
 MAX_COLS = 1000
 MAX_SHARED_STRINGS = 1000000
 
@@ -110,11 +112,16 @@ def _read_meta(z, name, path):
 
 
 def _first_sheet(z, names, path):
-    """The workbook's first tab (workbook.xml order via its relationships), not the first filename.
-    Falls back to filename order only when the workbook metadata is unreadable."""
+    """The workbook's first tab, found through workbook.xml and its relationships. If that cannot be
+    resolved the file is refused: guessing by file name can read the wrong tab and give a wrong answer."""
     sheets = [n for n in names if re.match(r"xl/worksheets/sheet\d+\.xml$", n)]
     if not sheets:
-        raise UserError(f"{path}: no worksheet found")
+        raise UserError(f"{clip(path)}: no worksheet found")
+    if "xl/workbook.xml" not in names:
+        if len(sheets) == 1:
+            return sheets[0]
+        raise UserError(f"{clip(path)}: the workbook has no tab list and several sheets, so the first tab cannot be told. Save it again as .xlsx or CSV")
+    why = "tab list not found"
     try:
         wb = ET.fromstring(_read_meta(z, "xl/workbook.xml", path))
         first = wb.find("m:sheets/m:sheet", NS)
@@ -123,18 +130,20 @@ def _first_sheet(z, names, path):
             rels = ET.fromstring(_read_meta(z, "xl/_rels/workbook.xml.rels", path))
             for rel in rels:
                 if rel.get("Id") == rid:
-                    t = (rel.get("Target") or "").lstrip("/")
+                    t = posixpath.normpath((rel.get("Target") or "").lstrip("/"))
                     if not t.startswith("xl/"):
-                        t = "xl/" + t
+                        t = posixpath.normpath("xl/" + t)
                     if t in names:
                         return t
-    except (ET.ParseError, OSError, KeyError, zipfile.BadZipFile, zlib.error, AttributeError):
-        pass
-    return sorted(sheets)[0]
+            why = "the first tab points to a sheet that is not in the file"
+    except (ET.ParseError, OSError, KeyError, zipfile.BadZipFile, zlib.error, AttributeError) as e:
+        why = f"workbook metadata unreadable ({type(e).__name__})"
+    raise UserError(f"{clip(path)}: cannot tell which sheet is the first tab ({why}). Save it again as .xlsx or CSV rather than risk reading the wrong sheet")
 
 
 def iter_xlsx(path):
     """Yield rows (lists of str) from the first sheet, with size caps and clean errors."""
+    nof = 0
     try:
         z = zipfile.ZipFile(path)
     except (zipfile.BadZipFile, OSError):
@@ -172,6 +181,8 @@ def iter_xlsx(path):
                             val = "".join(x.text or "" for x in c.iter("{%s}t" % NS["m"]))
                         elif v is None:
                             val = ""
+                            if c.find("m:f", NS) is not None:
+                                nof += 1   # a formula the file never calculated: its value is unknown, not empty
                         elif t == "s":
                             idx = int(v.text)
                             if idx < 0 or idx >= len(ss):
@@ -186,6 +197,8 @@ def iter_xlsx(path):
                         pos = i + 1
                     r.clear()
                     yield row
+            if nof:
+                WARNINGS.append(f"{nof} formula cell(s) have no saved result (the file was never calculated in Excel), so they were read as empty. Open the file in Excel, save it, and run again.")
     except UserError:
         raise
     except (ET.ParseError, ValueError, KeyError, IndexError, TypeError, AttributeError,
@@ -243,8 +256,9 @@ def iter_rows(path):
 
 
 def read_table(path):
+    del WARNINGS[:]
     """Return (header, list of dict rows). Row numbers count the rows that have data, header = row 1. Empty rows are skipped, so a number can be lower than the Excel row."""
-    header, out, cells, seen = None, [], 0, 0
+    header, out, cells, seen, chars = None, [], 0, 0, 0
     # A cp1256 retry restarts the generator, so collect afresh each time it is created.
     for r in iter_rows(path):
         if not any(c.strip() for c in r):
@@ -271,7 +285,11 @@ def read_table(path):
             raise UserError(f"{clip(path)}: row {seen} has {len(r)} fields but the header has {len(header)} columns; "
                             "the extra data would be silently lost. Fix the row or add a column name")
         r = list(r) + [""] * (len(header) - len(r))
-        d = dict(zip(header, (c.strip() for c in r)))
+        vals = [c.strip() for c in r]
+        chars += sum(len(v) for v in vals)
+        if chars > MAX_DATA_MB * 1024 * 1024:
+            raise UserError(f"{clip(path)}: more than {MAX_DATA_MB} MB of text in the cells, split the file")
+        d = dict(zip(header, vals))
         d["\x00row"] = seen
         out.append(d)
     if header is None:
@@ -536,6 +554,8 @@ def do_clean(a):
         w.writerow([safe_cell(v) if SAFE_CELLS else v for v in ["row", "duplicate_of_row"] + header])
         for d in dups:
             w.writerow([safe_cell(v) if SAFE_CELLS and isinstance(v, str) else v for v in d])
+    for w in WARNINGS:
+        print("warning:", w, file=sys.stderr)
     n_changes = sum(v for k, v in counts.items() if "left as is" not in k)
     lines = ["# Clean summary", "",
              f"Rows read: {len(rows)}. Rows in cleaned.csv: {len(kept)}. Duplicates moved to duplicates.csv: {len(dups)}.",
@@ -544,6 +564,8 @@ def do_clean(a):
     lines += [f"| {k} | {v} |" for k, v in sorted(counts.items())]
     if len(changes) >= MAX_LOG:
         lines += ["", f"changes.csv lists the first {MAX_LOG} changes only; the counts above are complete."]
+    for w in WARNINGS:
+        lines += ["", "Warning: " + w]
     lines += ["", "Cells with leading or trailing spaces are always trimmed when the file is read (not counted above).",
               "Row numbers count rows that have data (header is row 1); empty rows are skipped, so a number can be lower than the Excel row. Your original file is not changed.", ""]
     with open(os.path.join(a.out, "summary.md"), "w", encoding="utf-8") as f:
