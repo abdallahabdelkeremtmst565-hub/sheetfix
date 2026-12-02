@@ -28,7 +28,7 @@ Each key column is compared with case ignored and spaces collapsed. A column you
 
 ## Limits
 
-50 MB file, 100 MB per unzipped xlsx part (counted on real bytes), 200,000 rows, 5,000,000 cells, 1,000 columns. XML with a DOCTYPE or entity declaration is refused. Names, column names and paths in messages are cut to a few hundred characters.
+50 MB file, 100 MB per unzipped xlsx part (counted on real bytes), 200,000 rows, 3,000,000 cells, 200 MB of cell text, 1,000 columns. XML with a DOCTYPE or entity declaration is refused. Names, column names and paths in messages are cut to a few hundred characters.
 
 ## Tests
 
