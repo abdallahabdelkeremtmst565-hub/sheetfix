@@ -49,7 +49,9 @@ The truth (80 customers, balance total 24,850) comes from the generator, `exampl
 - Two columns with the same name, or more than one column with an empty header, are refused (name them), so no data is silently lost. Text longer than 100 characters is never treated as a number.
 - Row numbers count rows that have data (empty rows are skipped), so a number can be lower than the Excel row.
 - Reads `.csv` and the first tab of `.xlsx` (workbook tab order; cached values, formulas not recalculated). Writes CSV only. Rows wider than the header are refused, the output never overwrites the input (symlinks and hard links included), and formula-like headers are apostrophe-guarded.
-- Limits: 50 MB file, 200,000 rows, 5,000,000 cells, 1,000 columns. A cell is cut at 2,000 characters (and logged). `changes.csv` lists the first 50,000 changes; the counts in `summary.md` are complete.
+- Memory: measured on invented data, a 200,000-row, 10-column file (about 19 MB CSV) peaked at about 230 MB during `clean` (Python 3.10, Linux). A file may hold up to 3,000,000 cells and 200 MB of cell text; bigger files are refused with a message to split them.
+- The first sheet is found through the workbook's own tab list. If that cannot be resolved the file is refused, never guessed. A formula with no saved result (file never calculated in Excel) is read as empty and a warning says how many.
+- Limits: 50 MB file, 200,000 rows, 3,000,000 cells, 1,000 columns. A cell is cut at 2,000 characters (and logged). `changes.csv` lists the first 50,000 changes; the counts in `summary.md` are complete.
 - Output cells starting with `=`, `+`, `-` or `@` get an apostrophe so a spreadsheet cannot run them. `--raw` turns this off.
 
 ## Tests
