@@ -1,0 +1,340 @@
+﻿row,column,before,after,rule
+3,phone,01590966909,+201590966909,phone
+3,signup_date,02/01/2027,2027-01-02,date
+4,customer,SARA GAMAL 7,Sara Gamal 7,case
+4,phone,00201532154710,+201532154710,phone
+4,signup_date,3-1-2027,2027-01-03,date
+4,balance,EGP 350,350,number
+5,customer,hana said 8,Hana Said 8,case
+5,phone,0114-2371848,+201142371848,phone
+5,signup_date,04 Jan 2027,2027-01-04,date
+5,balance,٥٥٠,550,number
+6,customer,Karim  Nabil  2,Karim Nabil 2,whitespace
+6,phone,٠١٢٤٦١١١٣٩٣,+201246111393,phone
+6,signup_date,٠٥/٠١/٢٠٢٧,2027-01-05,date
+6,balance,100.00,100,number
+7,phone,٠١٠٣٧٨٨٤٨٢٨,+201037884828,phone
+8,phone,01574366875,+201574366875,phone
+8,signup_date,07/01/2027,2027-01-07,date
+9,customer,OMAR NABIL 7,Omar Nabil 7,case
+9,signup_date,8-1-2027,2027-01-08,date
+9,balance,EGP 200,200,number
+10,customer,dina said 2,Dina Said 2,case
+10,phone,'+20 110 146 7300,+201101467300,phone
+10,signup_date,09 Jan 2027,2027-01-09,date
+10,balance,٢٠٠,200,number
+11,customer,Hana  Nabil  5,Hana Nabil 5,whitespace
+11,phone,0108-6891712,+201086891712,phone
+11,signup_date,١٠/٠١/٢٠٢٧,2027-01-10,date
+11,balance,150.00,150,number
+12,phone,0152-3213224,+201523213224,phone
+13,signup_date,12/01/2027,2027-01-12,date
+14,customer,NOUR GAMAL 6,Nour Gamal 6,case
+14,phone,0101-3955185,+201013955185,phone
+14,signup_date,13-1-2027,2027-01-13,date
+14,balance,EGP 500,500,number
+15,customer,tarek adel 6,Tarek Adel 6,case
+15,phone,٠١٢٦٣٩٥٠٠٣٢,+201263950032,phone
+15,signup_date,14 Jan 2027,2027-01-14,date
+15,balance,٤٠٠,400,number
+16,customer,Ali  Lotfy  8,Ali Lotfy 8,whitespace
+16,phone,00201079376462,+201079376462,phone
+16,signup_date,١٥/٠١/٢٠٢٧,2027-01-15,date
+16,balance,350.00,350,number
+17,phone,0103-4453692,+201034453692,phone
+18,phone,٠١٢٧٧٥٣٥٥٧٢,+201277535572,phone
+18,signup_date,17/01/2027,2027-01-17,date
+19,customer,SARA ADEL 5,Sara Adel 5,case
+19,phone,٠١٠٣٧٨٨٤٨٢٨,+201037884828,phone
+19,signup_date,18-1-2027,2027-01-18,date
+19,balance,EGP 500,500,number
+20,customer,karim nabil 2,Karim Nabil 2,case
+20,phone,01246111393,+201246111393,phone
+20,signup_date,19 Jan 2027,2027-01-19,date
+20,balance,١٠٠,100,number
+21,customer,Hana  Hassan  7,Hana Hassan 7,whitespace
+21,phone,0103-4768036,+201034768036,phone
+21,signup_date,٢٠/٠١/٢٠٢٧,2027-01-20,date
+21,balance,100.00,100,number
+22,phone,٠١٢٨٥٤٠٥٨١٠,+201285405810,phone
+23,phone,0128-5405810,+201285405810,phone
+23,signup_date,22/01/2027,2027-01-22,date
+24,customer,OMAR SAMIR 8,Omar Samir 8,case
+24,phone,'+20 126 095 1367,+201260951367,phone
+24,signup_date,23-1-2027,2027-01-23,date
+24,balance,EGP 300,300,number
+25,customer,mona hassan 2,Mona Hassan 2,case
+25,phone,00201236469748,+201236469748,phone
+25,signup_date,24 Jan 2027,2027-01-24,date
+25,balance,٢٠٠,200,number
+26,customer,Karim  Hassan  4,Karim Hassan 4,whitespace
+26,phone,'+20 129 026 7304,+201290267304,phone
+26,signup_date,٢٥/٠١/٢٠٢٧,2027-01-25,date
+26,balance,250.00,250,number
+28,signup_date,27/01/2027,2027-01-27,date
+29,customer,KARIM HASSAN 8,Karim Hassan 8,case
+29,phone,00201571305821,+201571305821,phone
+29,signup_date,28-1-2027,2027-01-28,date
+29,balance,EGP 350,350,number
+30,customer,ali fouad 2,Ali Fouad 2,case
+30,phone,0125-8921527,+201258921527,phone
+30,signup_date,29 Jan 2027,2027-01-29,date
+30,balance,٣٥٠,350,number
+31,customer,Youssef  Adel  7,Youssef Adel 7,whitespace
+31,phone,٠١٠٤٤٤٥٨٨٨٦,+201044458886,phone
+31,signup_date,٣٠/٠١/٢٠٢٧,2027-01-30,date
+31,balance,500.00,500,number
+32,phone,01571305821,+201571305821,phone
+33,phone,0156-3049403,+201563049403,phone
+33,signup_date,01/02/2027,2027-02-01,date
+34,customer,OMAR HASSAN 1,Omar Hassan 1,case
+34,phone,'+20 158 778 9328,+201587789328,phone
+34,signup_date,2-2-2027,2027-02-02,date
+34,balance,EGP 450,450,number
+35,customer,nour fouad 5,Nour Fouad 5,case
+35,phone,٠١٥٣٦٨١٨٠٩٦,+201536818096,phone
+35,signup_date,03 Feb 2027,2027-02-03,date
+35,balance,١٠٠,100,number
+36,customer,Mona  Said  3,Mona Said 3,whitespace
+36,phone,01031797405,+201031797405,phone
+36,signup_date,٠٤/٠٢/٢٠٢٧,2027-02-04,date
+36,balance,300.00,300,number
+37,phone,01526794965,+201526794965,phone
+38,phone,٠١٢٧٠١٧٤٦٨١,+201270174681,phone
+38,signup_date,06/02/2027,2027-02-06,date
+39,customer,HANA SAID 4,Hana Said 4,case
+39,phone,0154-2078023,+201542078023,phone
+39,signup_date,7-2-2027,2027-02-07,date
+39,balance,EGP 300,300,number
+40,customer,omar samir 8,Omar Samir 8,case
+40,phone,01260951367,+201260951367,phone
+40,signup_date,08 Feb 2027,2027-02-08,date
+40,balance,٣٠٠,300,number
+41,customer,Sara  Adel  5,Sara Adel 5,whitespace
+41,phone,'+20 103 788 4828,+201037884828,phone
+41,signup_date,٠٩/٠٢/٢٠٢٧,2027-02-09,date
+41,balance,500.00,500,number
+42,phone,00201108172391,+201108172391,phone
+43,phone,'+20 156 643 7725,+201566437725,phone
+43,signup_date,11/02/2027,2027-02-11,date
+44,customer,ALI FOUAD 6,Ali Fouad 6,case
+44,phone,0121-6993895,+201216993895,phone
+44,signup_date,12-2-2027,2027-02-12,date
+44,balance,EGP 300,300,number
+45,customer,nour lotfy 3,Nour Lotfy 3,case
+45,phone,01590966909,+201590966909,phone
+45,signup_date,13 Feb 2027,2027-02-13,date
+45,balance,١٥٠,150,number
+46,customer,Youssef  Adel  3,Youssef Adel 3,whitespace
+46,phone,00201581880491,+201581880491,phone
+46,signup_date,١٤/٠٢/٢٠٢٧,2027-02-14,date
+46,balance,450.00,450,number
+47,phone,'+20 112 275 0142,+201122750142,phone
+48,signup_date,16/02/2027,2027-02-16,date
+49,customer,NOUR ADEL 4,Nour Adel 4,case
+49,phone,'+20 110 171 8513,+201101718513,phone
+49,signup_date,17-2-2027,2027-02-17,date
+49,balance,EGP 250,250,number
+50,customer,dina hassan 5,Dina Hassan 5,case
+50,phone,01517918943,+201517918943,phone
+50,signup_date,18 Feb 2027,2027-02-18,date
+50,balance,٥٠٠,500,number
+51,customer,Tarek  Fouad  3,Tarek Fouad 3,whitespace
+51,phone,٠١١٩٣٨٢٥٧٧٣,+201193825773,phone
+51,signup_date,١٩/٠٢/٢٠٢٧,2027-02-19,date
+51,balance,350.00,350,number
+52,phone,٠١١٢٤٣٩٣٣٢٨,+201124393328,phone
+53,phone,01566437725,+201566437725,phone
+53,signup_date,21/02/2027,2027-02-21,date
+54,customer,YOUSSEF LOTFY 2,Youssef Lotfy 2,case
+54,signup_date,22-2-2027,2027-02-22,date
+54,balance,EGP 500,500,number
+55,customer,tarek fouad 3,Tarek Fouad 3,case
+55,phone,'+20 119 382 5773,+201193825773,phone
+55,signup_date,23 Feb 2027,2027-02-23,date
+55,balance,٣٥٠,350,number
+56,customer,Ali  Fouad  6,Ali Fouad 6,whitespace
+56,phone,0121-6993895,+201216993895,phone
+56,signup_date,٢٤/٠٢/٢٠٢٧,2027-02-24,date
+56,balance,300.00,300,number
+57,phone,0104-6166823,+201046166823,phone
+58,phone,01563049403,+201563049403,phone
+58,signup_date,26/02/2027,2027-02-26,date
+59,customer,MONA SAMIR 1,Mona Samir 1,case
+59,phone,00201261003307,+201261003307,phone
+59,signup_date,27-2-2027,2027-02-27,date
+59,balance,EGP 400,400,number
+60,customer,ali adel 1,Ali Adel 1,case
+60,signup_date,28 Feb 2027,2027-02-28,date
+60,balance,١٥٠,150,number
+61,customer,Sara  Adel  5,Sara Adel 5,whitespace
+61,phone,٠١٠٣٧٨٨٤٨٢٨,+201037884828,phone
+61,signup_date,٠١/٠٣/٢٠٢٧,2027-03-01,date
+61,balance,500.00,500,number
+62,phone,00201068731690,+201068731690,phone
+63,phone,'+20 111 742 1809,+201117421809,phone
+63,signup_date,02/01/2027,2027-01-02,date
+64,customer,YOUSSEF GAMAL 1,Youssef Gamal 1,case
+64,signup_date,3-1-2027,2027-01-03,date
+64,balance,EGP 150,150,number
+65,customer,sara adel 5,Sara Adel 5,case
+65,phone,'+20 103 788 4828,+201037884828,phone
+65,signup_date,04 Jan 2027,2027-01-04,date
+65,balance,٥٠٠,500,number
+66,customer,Nour  Gamal  2,Nour Gamal 2,whitespace
+66,phone,0125-9729792,+201259729792,phone
+66,signup_date,٠٥/٠١/٢٠٢٧,2027-01-05,date
+66,balance,400.00,400,number
+68,phone,'+20 159 458 4748,+201594584748,phone
+68,signup_date,07/01/2027,2027-01-07,date
+69,customer,KARIM SAID 5,Karim Said 5,case
+69,signup_date,8-1-2027,2027-01-08,date
+69,balance,EGP 300,300,number
+70,customer,ali lotfy 4,Ali Lotfy 4,case
+70,phone,0128-6470316,+201286470316,phone
+70,signup_date,09 Jan 2027,2027-01-09,date
+70,balance,١٠٠,100,number
+71,customer,Dina  Said  2,Dina Said 2,whitespace
+71,phone,00201101467300,+201101467300,phone
+71,signup_date,١٠/٠١/٢٠٢٧,2027-01-10,date
+71,balance,200.00,200,number
+72,phone,00201013841128,+201013841128,phone
+73,signup_date,12/01/2027,2027-01-12,date
+74,customer,HANA SAMIR 6,Hana Samir 6,case
+74,phone,01117100898,+201117100898,phone
+74,signup_date,13-1-2027,2027-01-13,date
+74,balance,EGP 550,550,number
+75,customer,mona nabil 8,Mona Nabil 8,case
+75,phone,0118-3000446,+201183000446,phone
+75,signup_date,14 Jan 2027,2027-01-14,date
+75,balance,١٠٠,100,number
+76,customer,Tarek  Gamal  4,Tarek Gamal 4,whitespace
+76,phone,00201275311336,+201275311336,phone
+76,signup_date,١٥/٠١/٢٠٢٧,2027-01-15,date
+76,balance,150.00,150,number
+77,phone,01579160110,+201579160110,phone
+78,phone,01190075400,+201190075400,phone
+78,signup_date,17/01/2027,2027-01-17,date
+79,customer,ALI FOUAD 6,Ali Fouad 6,case
+79,phone,٠١٢١٦٩٩٣٨٩٥,+201216993895,phone
+79,signup_date,18-1-2027,2027-01-18,date
+79,balance,EGP 300,300,number
+80,customer,tarek lotfy 1,Tarek Lotfy 1,case
+80,signup_date,19 Jan 2027,2027-01-19,date
+80,balance,٣٥٠,350,number
+81,customer,Tarek  Gamal  8,Tarek Gamal 8,whitespace
+81,phone,01013841128,+201013841128,phone
+81,signup_date,٢٠/٠١/٢٠٢٧,2027-01-20,date
+81,balance,250.00,250,number
+82,phone,0106-8731690,+201068731690,phone
+83,phone,0159-2908100,+201592908100,phone
+83,signup_date,22/01/2027,2027-01-22,date
+84,customer,MONA NABIL 4,Mona Nabil 4,case
+84,phone,٠١٥٢٧٧٣٠٦٨٩,+201527730689,phone
+84,signup_date,23-1-2027,2027-01-23,date
+84,balance,EGP 500,500,number
+85,customer,mona nabil 4,Mona Nabil 4,case
+85,phone,0152-7730689,+201527730689,phone
+85,signup_date,24 Jan 2027,2027-01-24,date
+85,balance,٥٠٠,500,number
+86,customer,Sara  Fouad  2,Sara Fouad 2,whitespace
+86,phone,0159-9102374,+201599102374,phone
+86,signup_date,٢٥/٠١/٢٠٢٧,2027-01-25,date
+86,balance,100.00,100,number
+87,phone,00201034453692,+201034453692,phone
+88,phone,01202551716,+201202551716,phone
+88,signup_date,27/01/2027,2027-01-27,date
+89,customer,OMAR SAID 2,Omar Said 2,case
+89,signup_date,28-1-2027,2027-01-28,date
+89,balance,EGP 200,200,number
+90,customer,youssef fouad 8,Youssef Fouad 8,case
+90,signup_date,29 Jan 2027,2027-01-29,date
+90,balance,٢٥٠,250,number
+91,customer,Ali  Fouad  2,Ali Fouad 2,whitespace
+91,phone,01258921527,+201258921527,phone
+91,signup_date,٣٠/٠١/٢٠٢٧,2027-01-30,date
+91,balance,350.00,350,number
+92,phone,00201200390266,+201200390266,phone
+93,phone,'+20 152 321 3224,+201523213224,phone
+93,signup_date,01/02/2027,2027-02-01,date
+94,customer,TAREK LOTFY 5,Tarek Lotfy 5,case
+94,signup_date,2-2-2027,2027-02-02,date
+94,balance,EGP 250,250,number
+95,customer,karim hassan 8,Karim Hassan 8,case
+95,phone,00201571305821,+201571305821,phone
+95,signup_date,03 Feb 2027,2027-02-03,date
+95,balance,٣٥٠,350,number
+96,customer,Hana  Hassan  3,Hana Hassan 3,whitespace
+96,phone,٠١٠١١٤٦٥٦٩٧,+201011465697,phone
+96,signup_date,٠٤/٠٢/٢٠٢٧,2027-02-04,date
+96,balance,450.00,450,number
+97,phone,01506689283,+201506689283,phone
+98,phone,'+20 114 237 1848,+201142371848,phone
+98,signup_date,06/02/2027,2027-02-06,date
+99,customer,OMAR SAID 6,Omar Said 6,case
+99,phone,00201183899235,+201183899235,phone
+99,signup_date,7-2-2027,2027-02-07,date
+99,balance,EGP 200,200,number
+100,customer,hana samir 6,Hana Samir 6,case
+100,phone,'+20 111 710 0898,+201117100898,phone
+100,signup_date,08 Feb 2027,2027-02-08,date
+100,balance,٥٥٠,550,number
+101,customer,Sara  Adel  1,Sara Adel 1,whitespace
+101,phone,٠١١١٧٤٢١٨٠٩,+201117421809,phone
+101,signup_date,٠٩/٠٢/٢٠٢٧,2027-02-09,date
+101,balance,400.00,400,number
+103,phone,00201543633639,+201543633639,phone
+103,signup_date,11/02/2027,2027-02-11,date
+104,customer,MONA SAMIR 5,Mona Samir 5,case
+104,phone,٠١٥٨٥١٣٦٩٠٤,+201585136904,phone
+104,signup_date,12-2-2027,2027-02-12,date
+104,balance,EGP 200,200,number
+105,customer,omar said 2,Omar Said 2,case
+105,phone,0156-3049403,+201563049403,phone
+105,signup_date,13 Feb 2027,2027-02-13,date
+105,balance,٢٠٠,200,number
+106,customer,Sara  Lotfy  4,Sara Lotfy 4,whitespace
+106,phone,00201551049049,+201551049049,phone
+106,signup_date,١٤/٠٢/٢٠٢٧,2027-02-14,date
+106,balance,350.00,350,number
+107,phone,00201071890626,+201071890626,phone
+108,signup_date,16/02/2027,2027-02-16,date
+109,customer,SARA FOUAD 6,Sara Fouad 6,case
+109,phone,'+20 129 533 3123,+201295333123,phone
+109,signup_date,17-2-2027,2027-02-17,date
+109,balance,EGP 200,200,number
+110,customer,dina nabil 3,Dina Nabil 3,case
+110,phone,٠١٥٤٣٦٣٣٦٣٩,+201543633639,phone
+110,signup_date,18 Feb 2027,2027-02-18,date
+110,balance,٣٥٠,350,number
+111,customer,Omar  Hassan  5,Omar Hassan 5,whitespace
+111,phone,0118-5272887,+201185272887,phone
+111,signup_date,١٩/٠٢/٢٠٢٧,2027-02-19,date
+111,balance,450.00,450,number
+112,phone,01555639218,+201555639218,phone
+113,phone,01286470316,+201286470316,phone
+113,signup_date,21/02/2027,2027-02-21,date
+114,customer,ALI ADEL 1,Ali Adel 1,case
+114,signup_date,22-2-2027,2027-02-22,date
+114,balance,EGP 150,150,number
+115,customer,tarek fouad 7,Tarek Fouad 7,case
+115,phone,01178990676,+201178990676,phone
+115,signup_date,23 Feb 2027,2027-02-23,date
+115,balance,٣٠٠,300,number
+116,customer,Mona  Hassan  6,Mona Hassan 6,whitespace
+116,phone,'+20 102 711 5676,+201027115676,phone
+116,signup_date,٢٤/٠٢/٢٠٢٧,2027-02-24,date
+116,balance,500.00,500,number
+117,phone,01288892631,+201288892631,phone
+118,signup_date,26/02/2027,2027-02-26,date
+119,customer,MONA SAMIR 5,Mona Samir 5,case
+119,signup_date,27-2-2027,2027-02-27,date
+119,balance,EGP 200,200,number
+120,customer,sara adel 5,Sara Adel 5,case
+120,phone,00201037884828,+201037884828,phone
+120,signup_date,28 Feb 2027,2027-02-28,date
+120,balance,٥٠٠,500,number
+121,customer,Mona  Nabil  8,Mona Nabil 8,whitespace
+121,phone,00201183000446,+201183000446,phone
+121,signup_date,٠١/٠٣/٢٠٢٧,2027-03-01,date
+121,balance,100.00,100,number
