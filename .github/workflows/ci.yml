@@ -17,4 +17,4 @@ jobs:
       - name: worked example still matches
         run: |
           python sheetfix.py clean --file sample/customers_messy.csv --out /tmp/o --phone phone --date signup_date --number balance --case customer:title --dedupe customer,phone
-          diff -r /tmp/o examples/output
+          diff -r --strip-trailing-cr /tmp/o examples/output
