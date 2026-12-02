@@ -488,10 +488,80 @@ class MetaBomb(unittest.TestCase):
         with self.assertRaises(sf.UserError):
             sf.read_table(p)
 
-    def test_normal_workbook_still_reads(self):
-        p = self._xlsx("<workbook/>")
-        h, rows = sf.read_table(p)
-        self.assertEqual(h, ["a"])
+    def test_unresolved_first_tab_is_an_error_not_a_guess(self):
+        p = self._xlsx("<workbook/>")  # a workbook.xml with no tab list: refuse, do not guess
+        with self.assertRaises(sf.UserError):
+            sf.read_table(p)
+        # several sheets and no usable tab list: refuse
+        d = tempfile.mkdtemp()
+        q = d + "/two.xlsx"
+        sh = "<worksheet xmlns='http://schemas.openxmlformats.org/spreadsheetml/2006/main'><sheetData><row r='1'><c r='A1' t='inlineStr'><is><t>%s</t></is></c></row></sheetData></worksheet>"
+        with zipfile.ZipFile(q, "w") as z:
+            z.writestr("xl/workbook.xml", "<workbook/>")
+            z.writestr("xl/worksheets/sheet1.xml", sh % "one")
+            z.writestr("xl/worksheets/sheet2.xml", sh % "two")
+        with self.assertRaises(sf.UserError) as cm:
+            sf.read_table(q)
+        self.assertIn("first tab", str(cm.exception))
+
+    def test_first_tab_follows_workbook_order_and_dangling_rel_errors(self):
+        d = tempfile.mkdtemp()
+        ns = "xmlns='http://schemas.openxmlformats.org/spreadsheetml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'"
+        sh = "<worksheet xmlns='http://schemas.openxmlformats.org/spreadsheetml/2006/main'><sheetData><row r='1'><c r='A1' t='inlineStr'><is><t>%s</t></is></c></row></sheetData></worksheet>"
+        def build(path, target):
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("xl/workbook.xml", f"<workbook {ns}><sheets><sheet name='First' sheetId='1' r:id='rId9'/></sheets></workbook>")
+                z.writestr("xl/_rels/workbook.xml.rels", "<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='rId9' Target='%s'/></Relationships>" % target)
+                z.writestr("xl/worksheets/sheet1.xml", sh % "wrong")
+                z.writestr("xl/worksheets/sheet2.xml", sh % "right")
+        ok = d + "/ok.xlsx"; build(ok, "worksheets/sheet2.xml")
+        h, _ = sf.read_table(ok)
+        self.assertEqual(h, ["right"])
+        bad = d + "/bad.xlsx"; build(bad, "worksheets/sheet9.xml")
+        with self.assertRaises(sf.UserError):
+            sf.read_table(bad)
+
+
+class Round4(unittest.TestCase):
+    def _xlsx_formula(self, cached):
+        d = tempfile.mkdtemp(); p = d + "/f.xlsx"
+        ns = "xmlns='http://schemas.openxmlformats.org/spreadsheetml/2006/main'"
+        v = "<v>6</v>" if cached else ""
+        sheet = (f"<worksheet {ns}><sheetData><row r='1'><c r='A1' t='inlineStr'><is><t>a</t></is></c><c r='B1' t='inlineStr'><is><t>b</t></is></c></row>"
+                 f"<row r='2'><c r='A2'><v>1</v></c><c r='B2'><f>A2*6</f>{v}</c></row></sheetData></worksheet>")
+        with zipfile.ZipFile(p, "w") as z:
+            z.writestr("xl/worksheets/sheet1.xml", sheet)
+        return p
+
+    def test_formula_without_cached_value_warns(self):
+        h, rows = sf.read_table(self._xlsx_formula(False))
+        self.assertEqual(rows[0]["b"], "")
+        self.assertEqual(len(sf.WARNINGS), 1)
+        self.assertIn("no saved result", sf.WARNINGS[0])
+
+    def test_formula_with_cached_value_no_warning(self):
+        h, rows = sf.read_table(self._xlsx_formula(True))
+        self.assertEqual(rows[0]["b"], "6")
+        self.assertEqual(sf.WARNINGS, [])
+
+    def test_warning_reaches_summary_and_stderr(self):
+        p = self._xlsx_formula(False); out = tempfile.mkdtemp() + "/o"
+        rc = subprocess.run([sys.executable, str(Path(__file__).resolve().parent.parent / "sheetfix.py"), "clean", "--file", p, "--out", out],
+                            capture_output=True, text=True)
+        self.assertEqual(rc.returncode, 0)
+        self.assertIn("warning:", rc.stderr)
+        self.assertIn("Warning:", open(out + "/summary.md", encoding="utf-8").read())
+
+    def test_text_budget_refuses_huge_file(self):
+        d = tempfile.mkdtemp(); p = d + "/w.csv"
+        Path(p).write_text("name\n" + "ابجد هوز\n" * 1000, encoding="utf-8")
+        keep = sf.MAX_DATA_MB
+        sf.MAX_DATA_MB = 0.001
+        try:
+            with self.assertRaises(sf.UserError):
+                sf.read_table(p)
+        finally:
+            sf.MAX_DATA_MB = keep
 
 
 if __name__ == "__main__":
