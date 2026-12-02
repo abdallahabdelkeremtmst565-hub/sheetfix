@@ -13,9 +13,10 @@ import xml.etree.ElementTree as ET
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-__version__ = "0.1.2"
+__version__ = "0.1.4"
 AR = str.maketrans("٠١٢٣٤٥٦٧٨٩٫٬", "0123456789.,")
-NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+      "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships"}
 
 
 class UserError(Exception):
@@ -83,6 +84,30 @@ def _xml_stream(z, name, path):
     return _Capped(z.open(name), _limit(MAX_PART_MB), f"{path}:{name}")
 
 
+def _first_sheet(z, names, path):
+    """The workbook's first tab (workbook.xml order via its relationships), not the first filename.
+    Falls back to filename order only when the workbook metadata is unreadable."""
+    sheets = [n for n in names if re.match(r"xl/worksheets/sheet\d+\.xml$", n)]
+    if not sheets:
+        raise UserError(f"{path}: no worksheet found")
+    try:
+        wb = ET.fromstring(z.read("xl/workbook.xml"))
+        first = wb.find("m:sheets/m:sheet", NS)
+        rid = first.get("{%s}id" % NS["r"]) if first is not None else None
+        if rid:
+            rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
+            for rel in rels:
+                if rel.get("Id") == rid:
+                    t = (rel.get("Target") or "").lstrip("/")
+                    if not t.startswith("xl/"):
+                        t = "xl/" + t
+                    if t in names:
+                        return t
+    except (ET.ParseError, OSError, KeyError):
+        pass
+    return sorted(sheets)[0]
+
+
 def iter_xlsx(path):
     """Yield rows (lists of str) from the first sheet, with size caps and clean errors."""
     try:
@@ -107,10 +132,7 @@ def iter_xlsx(path):
                             el.clear()
                             if len(ss) > MAX_SHARED_STRINGS:
                                 raise UserError(f"{path}: more than {MAX_SHARED_STRINGS} shared strings")
-            sheets = sorted(n for n in names if re.match(r"xl/worksheets/sheet\d+\.xml$", n))
-            if not sheets:
-                raise UserError(f"{path}: no worksheet found")
-            with contextlib.closing(_xml_stream(z, sheets[0], path)) as src:
+            with contextlib.closing(_xml_stream(z, _first_sheet(z, names, path), path)) as src:
                 for ev, r in ET.iterparse(src, events=("end",)):
                     if r.tag != "{%s}row" % NS["m"]:
                         continue
@@ -220,6 +242,9 @@ def read_table(path):
         cells += len(header)
         if cells > MAX_CELLS:
             raise UserError(f"{path}: more than {MAX_CELLS} cells, split the file")
+        if len(r) > len(header):
+            raise UserError(f"{clip(path)}: row {seen} has {len(r)} fields but the header has {len(header)} columns; "
+                            "the extra data would be silently lost. Fix the row or add a column name")
         r = list(r) + [""] * (len(header) - len(r))
         d = dict(zip(header, (c.strip() for c in r)))
         d["\x00row"] = seen
@@ -279,7 +304,7 @@ def safe_cell(v):
 def write_csv(path, header, rows):
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=header, extrasaction="ignore")
-        w.writeheader()
+        w.writerow({h: (safe_cell(h) if SAFE_CELLS else h) for h in header})  # header cells can be formula-like too
         for r in rows:
             w.writerow({k: (safe_cell(v) if SAFE_CELLS else v) for k, v in r.items()})
 
@@ -395,9 +420,22 @@ def dedupe_key(row, cols, kinds):
     for c in cols:
         v = row[c]
         if kinds.get(c) == "phone":
-            v = re.sub(r"\D", "", v.translate(AR)).lstrip("0")[-9:]
+            v = re.sub(r"\D", "", v.translate(AR)).lstrip("0")  # full digits: last-9 merges different countries
         parts.append(re.sub(r"\s+", " ", v).casefold().strip())
     return tuple(parts)
+
+
+def refuse_overwrite(out_path, input_path):
+    """Refuse to write out_path when it is the input file, a hard link to it, or any symlink."""
+    if os.path.normcase(os.path.realpath(out_path)) == os.path.normcase(os.path.realpath(input_path)):
+        raise UserError(f"the output file {clip(out_path)} is your input file; choose a different --out folder so nothing is overwritten")
+    if os.path.islink(out_path):
+        raise UserError(f"{clip(out_path)}: a symlink already exists there; refusing to write through it")
+    try:
+        if os.path.samefile(out_path, input_path):
+            raise UserError(f"the output file {clip(out_path)} is your input file (hard link); choose a different --out folder")
+    except OSError:
+        pass
 
 
 def do_clean(a):
@@ -464,11 +502,13 @@ def do_clean(a):
             seen.setdefault(k, r["\x00row"])
         kept.append(r)
     os.makedirs(a.out, exist_ok=True)
+    for name in ("cleaned.csv", "changes.csv", "duplicates.csv", "summary.md"):
+        refuse_overwrite(os.path.join(a.out, name), a.file)
     write_csv(os.path.join(a.out, "cleaned.csv"), header, kept)
     write_csv(os.path.join(a.out, "changes.csv"), ["row", "column", "before", "after", "rule"], changes)
     with open(os.path.join(a.out, "duplicates.csv"), "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
-        w.writerow(["row", "duplicate_of_row"] + header)
+        w.writerow([safe_cell(v) if SAFE_CELLS else v for v in ["row", "duplicate_of_row"] + header])
         for d in dups:
             w.writerow([safe_cell(v) if SAFE_CELLS and isinstance(v, str) else v for v in d])
     n_changes = sum(v for k, v in counts.items() if "left as is" not in k)
