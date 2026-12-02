@@ -48,7 +48,7 @@ The truth (80 customers, balance total 24,850) comes from the generator, `exampl
 - Two different people with the same name and phone number are treated as one. Check `duplicates.csv`.
 - Two columns with the same name, or more than one column with an empty header, are refused (name them), so no data is silently lost. Text longer than 100 characters is never treated as a number.
 - Row numbers count rows that have data (empty rows are skipped), so a number can be lower than the Excel row.
-- Reads `.csv` and the first sheet of `.xlsx` (cached values; formulas are not recalculated). Writes CSV only.
+- Reads `.csv` and the first tab of `.xlsx` (workbook tab order; cached values, formulas not recalculated). Writes CSV only. Rows wider than the header are refused, the output never overwrites the input (symlinks and hard links included), and formula-like headers are apostrophe-guarded.
 - Limits: 50 MB file, 200,000 rows, 5,000,000 cells, 1,000 columns. A cell is cut at 2,000 characters (and logged). `changes.csv` lists the first 50,000 changes; the counts in `summary.md` are complete.
 - Output cells starting with `=`, `+`, `-` or `@` get an apostrophe so a spreadsheet cannot run them. `--raw` turns this off.
 
