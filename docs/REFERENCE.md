@@ -24,7 +24,7 @@ Currency words and symbols (EGP, USD, SAR, AED, EUR, GBP, ج.م, جنيه, ري�
 
 ## Dedupe key
 
-Each key column is compared with case ignored and spaces collapsed. A column you passed to `--phone` is compared by its last 9 digits. A row whose key columns are all empty is never treated as a duplicate. The first row stays in `cleaned.csv`.
+Each key column is compared with case ignored and spaces collapsed. A column you passed to `--phone` is compared by its full digits (leading zeros ignored), so two different countries never merge. A row whose key columns are all empty is never treated as a duplicate. The first row stays in `cleaned.csv`.
 
 ## Limits
 
