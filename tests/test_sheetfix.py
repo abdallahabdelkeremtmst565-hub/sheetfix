@@ -181,6 +181,100 @@ class Clean(unittest.TestCase):
         self.assertEqual((r["name"], r["phone"]), ("Omar", "+201012345678"))
 
 
+class PallyRound3(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+
+    def two_sheet_xlsx(self, name, first_data, second_data):
+        ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+        rel = 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"'
+        rid = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+        def sheet(cell):
+            return (f"<worksheet {ns}><sheetData>"
+                    f'<row r="1"><c r="A1" t="inlineStr"><is><t>name</t></is></c></row>'
+                    f'<row r="2"><c r="A2" t="inlineStr"><is><t>{cell}</t></is></c></row></sheetData></worksheet>')
+        p = self.d + "/" + name
+        with zipfile.ZipFile(p, "w") as z:
+            # tab order puts sheet2 first; filename order would wrongly pick sheet1
+            z.writestr("xl/workbook.xml", f'<workbook {ns} {rid}><sheets>'
+                       '<sheet name="First" sheetId="1" r:id="rId1"/><sheet name="Second" sheetId="2" r:id="rId2"/>'
+                       "</sheets></workbook>")
+            z.writestr("xl/_rels/workbook.xml.rels", f'<Relationships {rel}>'
+                       '<Relationship Id="rId1" Target="worksheets/sheet2.xml"/>'
+                       '<Relationship Id="rId2" Target="worksheets/sheet1.xml"/></Relationships>')
+            z.writestr("xl/worksheets/sheet1.xml", sheet(second_data))
+            z.writestr("xl/worksheets/sheet2.xml", sheet(first_data))
+        return p
+
+    def test_first_sheet_is_tab_order_not_filename_order(self):
+        p = self.two_sheet_xlsx("t.xlsx", "TAB-ONE", "TAB-TWO")
+        out = self.d + "/o"
+        self.assertEqual(sf.main(["clean", "--file", p, "--out", out]), 0)
+        self.assertEqual(rd(out + "/cleaned.csv")[0]["name"], "TAB-ONE")
+
+    def test_formula_like_header_guarded(self):
+        p = self.d + "/f.csv"
+        with open(p, "w", encoding="utf-8") as f:
+            f.write('=HYPERLINK("http://x"),b\n1,2\n')
+        out = self.d + "/o"
+        self.assertEqual(sf.main(["clean", "--file", p, "--out", out]), 0)
+        with open(out + "/cleaned.csv", encoding="utf-8-sig") as f:
+            first = next(csv.reader(f))
+        self.assertTrue(first[0].startswith("'=HYPERLINK"), first)
+
+    def test_wide_row_refused(self):
+        p = self.d + "/w.csv"
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("a,b\n1,2,3\n")
+        with self.assertRaises(sf.UserError) as cm:
+            sf.read_table(p)
+        self.assertIn("silently lost", str(cm.exception))
+
+    def test_output_never_overwrites_input(self):
+        p = self.d + "/cleaned.csv"
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("a\n1\n")
+        self.assertEqual(sf.main(["clean", "--file", p, "--out", self.d]), 2)
+        with open(p, encoding="utf-8") as f:
+            self.assertEqual(f.read(), "a\n1\n")
+
+    def test_output_symlink_refused(self):
+        p = self.d + "/in.csv"
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("a\n1\n")
+        os.symlink(p, self.d + "/cleaned.csv")
+        self.assertEqual(sf.main(["clean", "--file", p, "--out", self.d]), 2)
+        with open(p, encoding="utf-8") as f:
+            self.assertEqual(f.read(), "a\n1\n")
+
+    def test_output_hardlink_refused(self):
+        p = self.d + "/in.csv"
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("a\n1\n")
+        os.link(p, self.d + "/cleaned.csv")
+        self.assertEqual(sf.main(["clean", "--file", p, "--out", self.d]), 2)
+        with open(p, encoding="utf-8") as f:
+            self.assertEqual(f.read(), "a\n1\n")
+
+    def test_output_dangling_symlink_refused(self):
+        p = self.d + "/in.csv"
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("a\n1\n")
+        os.symlink(self.d + "/gone.csv", self.d + "/cleaned.csv")  # target does not exist
+        self.assertEqual(sf.main(["clean", "--file", p, "--out", self.d]), 2)
+        with open(p, encoding="utf-8") as f:
+            self.assertEqual(f.read(), "a\n1\n")
+
+    def test_international_phones_not_merged(self):
+        p = self.d + "/i.csv"
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("name,phone\nsaudi,+966512345678\neg,+201512345678\n")
+        out = self.d + "/o"
+        self.assertEqual(sf.main(["clean", "--file", p, "--out", out, "--phone", "phone", "--dedupe", "phone"]), 0)
+        rows = rd(out + "/cleaned.csv")
+        self.assertEqual(len(rows), 2)
+
+
 class Caps(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()
